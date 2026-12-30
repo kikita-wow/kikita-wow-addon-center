@@ -2,7 +2,7 @@
 
 Общий центр экосистемы Kikita для WoW 3.3.5a / Interface 30300. **0.2.0 Beta** для тестирования.
 
-**[Скачать менеджер для Windows](https://github.com/kikita-wow/kikita-wow-addon-manager/releases/download/v0.1.0/KikitaWoWAddonManager.exe)** — выберите в нём Addon Center и нужные аддоны. [Отдельный ZIP центра](https://github.com/kikita-wow/kikita-wow-addon-center/releases/tag/v0.2.0).
+**[Релизы менеджера для Windows](https://github.com/kikita-wow/kikita-wow-addon-manager/releases)** — выберите в нём Addon Center и нужные аддоны. [Релизы центра](https://github.com/kikita-wow/kikita-wow-addon-center/releases).
 
 Команда **`/kikita`** открывает список загруженных аддонов Kikita с версиями. Выбор открывает собственное окно аддона. Центр не хранит чужие настройки и не дублирует их элементы интерфейса.
 
@@ -28,4 +28,4 @@
 
 Тест `tests/ecosystem.lua` проверяет регистрацию, собственную привязку клавиши, JSON, версии схем, перенос одного/всех модулей, отсутствие аддона, подготовку без изменений и откат. Для интеграционного теста репозитории Inventory, Who Filter и Addon Center размещаются рядом. Запуск через Node с fengari и luaparse — `node tests/check.cjs`. GitHub Actions также проверяет Lua 5.1 через lupa.
 
-В ветке main интерфейс переведён на общий KikitaUI. Без отдельного UI аддона работает нативное оформление. Ссылки на релизы выше относятся к ранее выпущенной бете, новая версия интерфейса пока проходит разработку и не проверена в игре.
+Интерфейс использует общий KikitaUI. Без отдельного UI аддона работает нативное оформление. Новый интерфейс ещё требует проверки в игре.

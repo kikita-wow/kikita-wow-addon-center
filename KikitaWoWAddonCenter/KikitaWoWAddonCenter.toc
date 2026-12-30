@@ -6,8 +6,8 @@
 ## Version: 0.2.0
 ## OptionalDeps: KikitaWoWVoiceInput, KikitaWoWWhoFilter, KikitaWoWInventory, KikitaWoWUI
 
-Lib/UI.lua
-Lib/Json.lua
-Lib/SettingsIO.lua
-Lib/TransferUI.lua
+Lib\UI.lua
+Lib\Json.lua
+Lib\SettingsIO.lua
+Lib\TransferUI.lua
 Core.lua
