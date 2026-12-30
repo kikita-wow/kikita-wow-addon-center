@@ -88,6 +88,9 @@ function IsAltKeyDown() return false end
 function IsControlKeyDown() return false end
 function IsShiftKeyDown() return false end
 function CloseDropDownMenus() end
+function UIDropDownMenu_SetWidth() end
+function UIDropDownMenu_Initialize() end
+function UIDropDownMenu_SetText() end
 function ScrollingEdit_OnTextChanged() end
 ScrollingEdit_OnCursorChanged=nop;ScrollingEdit_OnUpdate=nop
 local reloaded=false
@@ -100,9 +103,10 @@ assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
 assert(KikitaSettingsIO.revision==3 and KikitaUI.transferRevision==3)
-KikitaWoWSort={version="0.1.0",IsRunning=nop,Start=nop,Print=nop}
-assert(loadfile(inventory.."Config.lua"))()
-assert(loadfile(inventory.."Settings.lua"))()
+GameTooltip=CreateFrame("GameTooltip")
+for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","SettingsData","SchemaEditor","Settings"}) do
+    assert(loadfile(inventory..file..".lua"))()
+end
 local UF={}
 assert(loadfile(who.."Filters.lua"))("KikitaWoWWhoFilter",UF)
 UF.current=UF.Copy();UF.scan={rows={}};UF.Refresh=nop
@@ -136,12 +140,12 @@ check(keyButton.keyboard,"capture starts")
 keyButton:GetScript("OnKeyDown")(keyButton,"F7")
 check(not keyButton.keyboard and keyButton:GetValue()=="F7" and not bindings.F7,"capture updates draft only")
 keyButton:GetScript("OnClick")(keyButton)
-KikitaWoWSortWindow:Hide()
+KikitaWoWInventorySettings:Hide()
 check(not keyButton.keyboard,"hiding inventory cancels capture")
 local original=assert(H.Export())
 check(not original:find("private-device-id",1,true),"private microphone excluded")
 local data=assert(J.Decode(original))
-check(data.addons["bag-sort"].settingsVersion==2 and data.addons["who-filter"] and data.addons["voice-input"],"all modules exported")
+check(data.addons["bag-sort"].settingsVersion==3 and data.addons["who-filter"] and data.addons["voice-input"],"all modules exported")
 check(J.Encode(data)==original,"deterministic JSON")
 data.addons["bag-sort"].data.keys={"ALT-F6"}
 data.addons["who-filter"].data.minLevel=20;data.addons["who-filter"].data.maxLevel=50
