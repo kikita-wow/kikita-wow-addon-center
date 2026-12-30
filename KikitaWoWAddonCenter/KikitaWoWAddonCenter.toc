@@ -4,8 +4,10 @@
 ## Notes-ruRU: Общий центр настроек установленных аддонов Kikita. /kikita addons
 ## Author: Kikita
 ## Version: 0.1.0
-## OptionalDeps: KikitaWoWVoiceInput, KikitaWoWWhoFilter, KikitaWoWInventory
+## OptionalDeps: KikitaWoWVoiceInput, KikitaWoWWhoFilter, KikitaWoWInventory, KikitaWoWUI
 
-Json.lua
-SettingsIO.lua
+Lib/UI.lua
+Lib/Json.lua
+Lib/SettingsIO.lua
+Lib/TransferUI.lua
 Core.lua

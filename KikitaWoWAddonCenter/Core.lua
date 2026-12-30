@@ -6,13 +6,15 @@ for _,method in ipairs({"AttachVoice","Export","Prepare","Commit","OpenTransfer"
     local name=method
     hub[name]=function(...) return KikitaSettingsIO[name](...) end
 end
-local window,buttons
-local function text(parent,value,x,y,font)
-    local label=parent:CreateFontString(nil,"ARTWORK",font or "GameFontHighlight")
-    label:SetPoint("TOPLEFT",x,y); label:SetJustifyH("LEFT"); label:SetText(value)
-    return label
+local UI=KikitaUI
+assert(UI and UI.apiVersion==1,"KikitaWoWUI API 1 required")
+local window,buttons,listFrame,scroll,empty
+local function label(parent,value,x,y,font)
+    local l=UI.Label(parent,value,nil,nil,font or "GameFontHighlight")
+    l:SetPoint("TOPLEFT",x,y)
+    l:SetJustifyH("LEFT")
+    return l
 end
-
 function hub.Register(id,descriptor)
     assert(type(id)=="string" and type(descriptor)=="table" and type(descriptor.open)=="function","invalid addon registration")
     registry[id]=descriptor
@@ -43,20 +45,19 @@ end
 local function refresh()
     local list=hub.List()
     for _,button in ipairs(buttons) do button:Hide() end
-    window.empty:SetText(#list==0 and "Другие аддоны Kikita не загружены." or "Выберите аддон, чтобы открыть его настройки.")
+    empty:SetText(#list==0 and "Другие аддоны Kikita не загружены." or "Выберите аддон, чтобы открыть его настройки.")
     for index,entry in ipairs(list) do
         local b=buttons[index]
         if not b then
-            b=CreateFrame("Button",nil,window)
-            b:SetWidth(356); b:SetHeight(54); b:SetPoint("TOPLEFT",22,-84-(index-1)*62)
-            b:SetNormalTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
-            b:GetNormalTexture():SetAlpha(0.15)
-            b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
-            b.title=text(b,"",12,-8,"GameFontNormal")
-            b.description=text(b,"",12,-30,"GameFontHighlightSmall")
+            b=UI.Button(listFrame,{label="",width=346,height=54})
+            b:SetPoint("TOPLEFT",0,-(index-1)*58)
+            b.title=label(b,"",12,-8,"GameFontNormal")
+            b.description=label(b,"",12,-29,"GameFontHighlightSmall")
+            b.description:SetWidth(322)
+            b.description:SetJustifyV("TOP")
             buttons[index]=b
         end
-        b.title:SetText(entry.title..(entry.version~="" and "  |cffaaaaaa"..entry.version.."|r" or ""))
+        b.title:SetText(entry.title..(entry.version~="" and "  "..entry.version or ""))
         b.description:SetText(entry.description)
         b:SetScript("OnClick",function()
             window:Hide()
@@ -65,31 +66,27 @@ local function refresh()
         end)
         b:Show()
     end
-    window:SetHeight(math.max(210,134+#list*62))
+    listFrame:SetHeight(math.max(1,#list*58))
+    scroll:SetVerticalScroll(0)
 end
 function hub.Open()
     if not window then
-        local f=CreateFrame("Frame","KikitaWoWSettingsWindow",UIParent)
-        window=f; buttons={}; f:SetWidth(400); f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG")
-        f:SetBackdrop({bgFile="Interface\\DialogFrame\\UI-DialogBox-Background",edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tile=true,tileSize=32,edgeSize=32,insets={left=11,right=12,top=12,bottom=11}})
-        f:SetBackdropColor(0,0,0,1); f:EnableMouse(true); f:SetMovable(true); f:SetClampedToScreen(true)
-        f:RegisterForDrag("LeftButton"); f:SetScript("OnDragStart",f.StartMoving); f:SetScript("OnDragStop",f.StopMovingOrSizing)
-        tinsert(UISpecialFrames,"KikitaWoWSettingsWindow")
-        text(f,"Аддоны Kikita",22,-20,"GameFontNormalLarge")
-        window.empty=text(f,"",22,-54,"GameFontHighlightSmall")
-        local close=CreateFrame("Button",nil,f,"UIPanelCloseButton"); close:SetPoint("TOPRIGHT",-6,-6)
-        local done=CreateFrame("Button",nil,f,"UIPanelButtonTemplate")
-        done:SetWidth(112); done:SetHeight(24); done:SetPoint("BOTTOMRIGHT",-22,20); done:SetText("Закрыть")
-        done:SetScript("OnClick",function() f:Hide() end)
-        local export=CreateFrame("Button",nil,f,"UIPanelButtonTemplate")
-        export:SetWidth(104); export:SetHeight(24); export:SetPoint("BOTTOMLEFT",22,20); export:SetText("Экспорт")
-        export:SetScript("OnClick",function() if hub.OpenTransfer then hub.OpenTransfer(false) end end)
-        local import=CreateFrame("Button",nil,f,"UIPanelButtonTemplate")
-        import:SetWidth(104); import:SetHeight(24); import:SetPoint("BOTTOMLEFT",134,20); import:SetText("Импорт")
-        import:SetScript("OnClick",function() if hub.OpenTransfer then hub.OpenTransfer(true) end end)
-        f:SetScript("OnShow",refresh)
+        window=UI.Dialog("KikitaWoWSettingsWindow","Kikita WoW Addon Center",420,436)
+        buttons={}
+        empty=label(window,"",22,-54,"GameFontHighlightSmall")
+        scroll=UI.Frame("ScrollFrame","KikitaWoWCenterScroll",window,"UIPanelScrollFrameTemplate")
+        scroll:SetPoint("TOPLEFT",22,-82);scroll:SetSize(350,280)
+        listFrame=UI.Frame("Frame",nil,scroll)
+        listFrame:SetSize(346,1);scroll:SetScrollChild(listFrame)
+        local export=UI.Button(window,{label="Экспорт",width=106,onClick=function() hub.OpenTransfer(false) end})
+        export:SetPoint("BOTTOMLEFT",22,20)
+        local import=UI.Button(window,{label="Импорт",width=106,onClick=function() hub.OpenTransfer(true) end})
+        import:SetPoint("BOTTOMLEFT",138,20)
+        local done=UI.Button(window,{label="Закрыть",width=110,onClick=function() window:Hide() end})
+        done:SetPoint("BOTTOMRIGHT",-22,20)
     end
-    refresh(); window:Show(); window:Raise()
+    if window:IsShown() then window:Raise();return end
+    refresh();window:Show();window:Raise()
 end
 local function command(message)
     local action=(message or ""):lower():match("^%s*(.-)%s*$")
@@ -106,11 +103,10 @@ SlashCmdList.KIKITAADDONS=command
 -- Voice 0.2.1 used /kikita as its second alias. Remove that exact old alias
 -- before the client constructs its slash-command lookup table.
 if SLASH_KIKITAWOWVOICE2=="/kikita" then SLASH_KIKITAWOWVOICE2=nil end
-local panel=CreateFrame("Frame","KikitaWoWSettingsOptions",UIParent)
+local panel=UI.Frame("Frame","KikitaWoWSettingsOptions",UIParent)
 panel.name="Kikita WoW"
-text(panel,"Аддоны Kikita",16,-16,"GameFontNormalLarge")
-text(panel,"Общий центр настроек: /kikita addons",16,-44,"GameFontHighlight")
-local open=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
-open:SetWidth(180); open:SetHeight(24); open:SetPoint("TOPLEFT",16,-72); open:SetText("Открыть настройки")
-open:SetScript("OnClick",function() InterfaceOptionsFrame:Hide(); hub.Open() end)
+label(panel,"Kikita WoW Addon Center",16,-16,"GameFontNormalLarge")
+label(panel,"Общий центр настроек: /kikita addons",16,-44)
+local open=UI.Button(panel,{label="Открыть настройки",width=180,onClick=function() InterfaceOptionsFrame:Hide();hub.Open() end})
+open:SetPoint("TOPLEFT",16,-72)
 InterfaceOptions_AddCategory(panel)
