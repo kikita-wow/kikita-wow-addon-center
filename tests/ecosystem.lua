@@ -103,7 +103,7 @@ assert(loadfile(center.."Lib/UI.lua"))("KikitaWoWAddonCenter")
 assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
-assert(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==4)
+assert(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==5)
 GameTooltip=CreateFrame("GameTooltip")
 for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","SettingsData","SchemaEditor","Settings"}) do
     assert(loadfile(inventory..file..".lua"))()
@@ -127,12 +127,9 @@ check(KikitaWoWSettingsWindow:IsShown(),"center opens")
 KikitaWoWSort.OpenSettings()
 local keyButton
 for _,frame in ipairs(frames) do
-    if type(frame.text)=="string" and frame.text:find("Клавиша ",1,true)==1 and frame.scripts.OnKeyDown then keyButton=frame end
-end
--- Key capture is now owned by the shared UI button.
-if not keyButton then
-    for _,frame in ipairs(frames) do
-        if type(frame.text)=="string" and frame.text:find("Клавиша ",1,true)==1 and frame.scripts.OnClick then keyButton=frame end
+    if frame.GetValue and frame.GetText and frame.scripts.OnClick then
+        local label=frame:GetText()
+        if type(label)=="string" and label:find("Клавиша ",1,true)==1 then keyButton=frame end
     end
 end
 check(keyButton~=nil,"shared key selector exists")
@@ -229,5 +226,5 @@ assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
 check(KikitaSettingsJSON==stableJson and KikitaSettingsIO==stableIO and KikitaSettingsJSON.null==stableNull,"shared APIs preserve identity")
-check(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==4,"shared revisions current")
+check(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==5,"shared revisions current")
 print("PASS: "..checks.." ecosystem checks, full transfer and transactional rollback")
