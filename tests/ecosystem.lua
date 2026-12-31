@@ -35,6 +35,7 @@ function methods:GetName() return self.name end
 function methods:GetFont() return "Font",12,"" end
 function methods:GetStringWidth() return #(self.text or "")*6 end
 function methods:GetFrameLevel() return 1 end
+function methods:GetChildren() end
 function methods:GetHeight() return self.height or 100 end
 function methods:GetWidth() return self.width or 100 end
 function methods:SetSize(w,h) self.width=w;self.height=h end
@@ -102,7 +103,7 @@ assert(loadfile(center.."Lib/UI.lua"))("KikitaWoWAddonCenter")
 assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
-assert(KikitaSettingsIO.revision==3 and KikitaUI.transferRevision==3)
+assert(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==4)
 GameTooltip=CreateFrame("GameTooltip")
 for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","SettingsData","SchemaEditor","Settings"}) do
     assert(loadfile(inventory..file..".lua"))()
@@ -126,19 +127,19 @@ check(KikitaWoWSettingsWindow:IsShown(),"center opens")
 KikitaWoWSort.OpenSettings()
 local keyButton
 for _,frame in ipairs(frames) do
-    if frame.text and frame.text:find("Клавиша ",1,true)==1 and frame.scripts.OnKeyDown then keyButton=frame end
+    if type(frame.text)=="string" and frame.text:find("Клавиша ",1,true)==1 and frame.scripts.OnKeyDown then keyButton=frame end
 end
 -- Key capture is now owned by the shared UI button.
 if not keyButton then
     for _,frame in ipairs(frames) do
-        if frame.text and frame.text:find("Клавиша ",1,true)==1 and frame.scripts.OnClick then keyButton=frame end
+        if type(frame.text)=="string" and frame.text:find("Клавиша ",1,true)==1 and frame.scripts.OnClick then keyButton=frame end
     end
 end
 check(keyButton~=nil,"shared key selector exists")
 keyButton:GetScript("OnClick")(keyButton)
 check(keyButton.keyboard,"capture starts")
 keyButton:GetScript("OnKeyDown")(keyButton,"F7")
-check(not keyButton.keyboard and keyButton:GetValue()=="F7" and not bindings.F7,"capture updates draft only")
+check(not keyButton.keyboard and keyButton:GetValue()=="F7" and bindings.F7=="KIKITA_WOW_SORT" and not bindings.F5,"capture applies binding immediately")
 keyButton:GetScript("OnClick")(keyButton)
 KikitaWoWInventorySettings:Hide()
 check(not keyButton.keyboard,"hiding inventory cancels capture")
@@ -228,5 +229,5 @@ assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
 check(KikitaSettingsJSON==stableJson and KikitaSettingsIO==stableIO and KikitaSettingsJSON.null==stableNull,"shared APIs preserve identity")
-check(KikitaSettingsIO.revision==3 and KikitaUI.transferRevision==3,"shared revisions current")
+check(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==4,"shared revisions current")
 print("PASS: "..checks.." ecosystem checks, full transfer and transactional rollback")
