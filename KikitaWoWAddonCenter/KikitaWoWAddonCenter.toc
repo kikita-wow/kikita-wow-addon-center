@@ -3,7 +3,7 @@
 ## Notes: Settings hub for installed Kikita addons. /kikita addons
 ## Notes-ruRU: Общий центр настроек установленных аддонов Kikita. /kikita addons
 ## Author: Kikita
-## Version: 0.3.1
+## Version: 0.3.2
 ## X-Kikita-ID: addon-center
 ## SavedVariables: KikitaWoWAddonCenterView
 ## OptionalDeps: KikitaWoWVoiceInput, KikitaWoWWhoFilter, KikitaWoWInventory, KikitaWoWUI

@@ -24,6 +24,7 @@ local function object(name)
         IsShown=function(self) return self.shown end,
         GetName=function(self) return self.name end,GetChildren=function() end,
         GetFontString=function(self) self.font=self.font or object();return self.font end,
+        GetParent=function(self) self.parent=self.parent or object();return self.parent end,
     }
     return setmetatable(o,{__index=function(_,key)
         if type(key)~='string' or not key:find('^%u') then return nil end

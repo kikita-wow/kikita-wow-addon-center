@@ -91,7 +91,7 @@ local function refresh()
 end
 function hub.Open()
     if not window then
-        window=UI.Dialog("KikitaWoWSettingsWindow",L("window.title"),392,250,"Kikita WoW Addon Center — 0.3.1 Beta")
+        window=UI.Dialog("KikitaWoWSettingsWindow",L("window.title"),392,250,"Kikita WoW Addon Center — 0.3.2 Beta")
         buttons={}
         empty=label(window,"",16,-66,"GameFontHighlightSmall")
         scroll=UI.Scroll(window,360,200);scroll:SetPoint("TOPLEFT",16,-92)

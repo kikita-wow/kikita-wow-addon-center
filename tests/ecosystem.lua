@@ -22,6 +22,7 @@ function CreateFrame(kind,name,parent,template)
 end
 function methods:SetScript(key,fn) self.scripts[key]=fn end
 function methods:GetScript(key) return self.scripts[key] end
+function methods:GetParent() self.parent=self.parent or CreateFrame("Frame");return self.parent end
 function methods:HookScript(key,fn)
     local old=self.scripts[key]
     self.scripts[key]=function(...) if old then old(...) end;fn(...) end
@@ -107,9 +108,11 @@ assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
 assert(KikitaSettingsIO.revision==5 and KikitaUI.transferRevision==6)
 GameTooltip=CreateFrame("GameTooltip")
+-- As in the game: an addon with a newer bundled kit replaces the older copy.
+assert(loadfile(inventory.."Lib/UI.lua"))("KikitaWoWInventory")
 local inventoryNs={}
 for _,file in ipairs({"enUS","ruRU"}) do assert(loadfile(inventory.."Locales/"..file..".lua"))("KikitaWoWInventory",inventoryNs) end
-for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","SettingsData","SchemaEditor","Settings"}) do
+for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","SettingsData","Options"}) do
     assert(loadfile(inventory..file..".lua"))("KikitaWoWInventory",inventoryNs)
 end
 local UF={}
@@ -152,7 +155,7 @@ check(not keyButton.keyboard,"hiding inventory cancels capture")
 local original=assert(H.Export())
 check(not original:find("private-device-id",1,true),"private microphone excluded")
 local data=assert(J.Decode(original))
-check(data.addons["bag-sort"].settingsVersion==3 and data.addons["who-filter"] and data.addons["voice-input"],"all modules exported")
+check(data.addons["bag-sort"].settingsVersion==4 and data.addons["who-filter"] and data.addons["voice-input"],"all modules exported")
 check(J.Encode(data)==original,"deterministic JSON")
 data.addons["bag-sort"].data.keys={"ALT-F6"}
 data.addons["who-filter"].data.minLevel=20;data.addons["who-filter"].data.maxLevel=50

@@ -1,6 +1,6 @@
 # Kikita WoW Addon Center
 
-Общий центр экосистемы Kikita для WoW 3.3.5a / Interface 30300. **0.3.1 Beta** для тестирования.
+Общий центр экосистемы Kikita для WoW 3.3.5a / Interface 30300. **0.3.2 Beta** для тестирования.
 
 **[Релизы менеджера для Windows](https://github.com/kikita-wow/kikita-wow-addon-manager/releases)** — выберите в нём Addon Center и нужные аддоны. [Релизы центра](https://github.com/kikita-wow/kikita-wow-addon-center/releases).
 
