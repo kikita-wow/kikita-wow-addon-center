@@ -4,11 +4,17 @@
 ## Notes-ruRU: Общий центр настроек установленных аддонов Kikita. /kikita addons
 ## Author: Kikita
 ## Version: 0.3.1
+## X-Kikita-ID: addon-center
 ## SavedVariables: KikitaWoWAddonCenterView
 ## OptionalDeps: KikitaWoWVoiceInput, KikitaWoWWhoFilter, KikitaWoWInventory, KikitaWoWUI
 
+Lib\Locale.lua
+Lib\Locale-enUS.lua
+Lib\Locale-ruRU.lua
 Lib\UI.lua
 Lib\Json.lua
 Lib\SettingsIO.lua
 Lib\TransferUI.lua
+Locales\enUS.lua
+Locales\ruRU.lua
 Core.lua

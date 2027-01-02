@@ -96,19 +96,24 @@ function ScrollingEdit_OnTextChanged() end
 ScrollingEdit_OnCursorChanged=nop;ScrollingEdit_OnUpdate=nop
 local reloaded=false
 function ReloadUI() reloaded=true end
+function GetLocale() return "ruRU" end
 local center=REPOS.."/kikita-wow-addon-center/KikitaWoWAddonCenter/"
 local inventory=REPOS.."/kikita-wow-inventory/KikitaWoWInventory/"
 local who=REPOS.."/kikita-wow-who-filter/"
+for _,file in ipairs({"Locale","Locale-enUS","Locale-ruRU"}) do assert(loadfile(center.."Lib/"..file..".lua"))() end
 assert(loadfile(center.."Lib/UI.lua"))("KikitaWoWAddonCenter")
 assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
-assert(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==5)
+assert(KikitaSettingsIO.revision==5 and KikitaUI.transferRevision==6)
 GameTooltip=CreateFrame("GameTooltip")
+local inventoryNs={}
+for _,file in ipairs({"enUS","ruRU"}) do assert(loadfile(inventory.."Locales/"..file..".lua"))("KikitaWoWInventory",inventoryNs) end
 for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","SettingsData","SchemaEditor","Settings"}) do
-    assert(loadfile(inventory..file..".lua"))()
+    assert(loadfile(inventory..file..".lua"))("KikitaWoWInventory",inventoryNs)
 end
 local UF={}
+for _,file in ipairs({"enUS","ruRU"}) do assert(loadfile(who.."Locales/"..file..".lua"))("KikitaWoWWhoFilter",UF) end
 assert(loadfile(who.."Filters.lua"))("KikitaWoWWhoFilter",UF)
 UF.current=UF.Copy();UF.scan={rows={}};UF.Refresh=nop
 UF.Apply=function(value) UF.current=UF.Normalize(value);KikitaWoWUsersFilterDB=UF.Copy(UF.current);UF.UpdateBadge() end
@@ -116,7 +121,9 @@ assert(loadfile(who.."Settings.lua"))("KikitaWoWWhoFilter",UF)
 KikitaWoWVoice_State={stamp=1,key="F8",mic="private-device-id",lang="ru",words="",autoSend=true,sounds=true}
 KikitaWoWVoice={OpenSettings=nop,LoadSettings=nop}
 SLASH_KIKITAWOWVOICE2="/kikita"
-assert(loadfile(center.."Core.lua"))()
+local centerNs={}
+for _,file in ipairs({"enUS","ruRU"}) do assert(loadfile(center.."Locales/"..file..".lua"))("KikitaWoWAddonCenter",centerNs) end
+assert(loadfile(center.."Core.lua"))("KikitaWoWAddonCenter",centerNs)
 local H,J=KikitaWoWSettings,KikitaSettingsJSON
 check(#H.List()==2,"only loaded addons")
 loaded.KikitaWoWWhoFilter=true
@@ -226,5 +233,5 @@ assert(loadfile(center.."Lib/Json.lua"))()
 assert(loadfile(center.."Lib/SettingsIO.lua"))()
 assert(loadfile(center.."Lib/TransferUI.lua"))()
 check(KikitaSettingsJSON==stableJson and KikitaSettingsIO==stableIO and KikitaSettingsJSON.null==stableNull,"shared APIs preserve identity")
-check(KikitaSettingsIO.revision==4 and KikitaUI.transferRevision==5,"shared revisions current")
+check(KikitaSettingsIO.revision==5 and KikitaUI.transferRevision==6,"shared revisions current")
 print("PASS: "..checks.." ecosystem checks, full transfer and transactional rollback")

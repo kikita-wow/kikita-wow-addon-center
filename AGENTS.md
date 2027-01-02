@@ -8,3 +8,7 @@
 6. Совместимость с существующим Voice 0.2.1 реализуется адаптером, чтобы его программа могла обновлять свои Lua-файлы независимо от центра.
 
 Все новые окна и компоненты используют KikitaUI API 1. Перед работой над визуалом прочитать https://github.com/kikita-wow/kikita-wow-ui/blob/main/docs/API.md . В TOC используется OptionalDeps: KikitaWoWUI, нативный запасной API поставляется в Lib/UI.lua. Общие Lib/UI.lua, Json.lua, SettingsIO.lua, TransferUI.lua синхронизируются из .github/shared и не редактируются в копиях.
+
+## Языки
+
+ruRU и enUS (запасной): строки в `Locales`, общие — в `Lib/Locale*.lua`, механизм и правила как в Who Filter. Вне файлов языков кириллицы в коде нет. Описания аддонов в списке переводит сам аддон. Проверка: `tests/locale.lua`.

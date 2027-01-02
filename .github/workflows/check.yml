@@ -18,7 +18,7 @@ jobs:
         with:
           repository: kikita-wow/kikita-wow-who-filter
           path: outputs/kikita-wow-who-filter
-      - run: uv run --no-project --with lupa python outputs/kikita-wow-addon-center/tools/check.py outputs/kikita-wow-addon-center/KikitaWoWAddonCenter --test outputs/kikita-wow-addon-center/tests/ecosystem.lua
+      - run: uv run --no-project --with lupa python outputs/kikita-wow-addon-center/tools/check.py outputs/kikita-wow-addon-center/KikitaWoWAddonCenter --test outputs/kikita-wow-addon-center/tests/ecosystem.lua --test outputs/kikita-wow-addon-center/tests/locale.lua
       - run: cd outputs/kikita-wow-addon-center && python tools/package.py KikitaWoWAddonCenter KikitaWoWAddonCenter ../../dist/kikita-wow-addon-center.zip
       - uses: actions/upload-artifact@v4
         with:

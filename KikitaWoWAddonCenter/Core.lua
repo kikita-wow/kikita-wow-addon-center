@@ -1,3 +1,5 @@
+local _,ns=...
+local L=ns and ns.L or function(key) return key end
 KikitaAddonsRegistry=KikitaAddonsRegistry or {}
 local registry=KikitaAddonsRegistry
 local hub={apiVersion=1}
@@ -24,7 +26,7 @@ end
 -- restore its bundled Lua files during an update. No patch to State.lua needed.
 local function compatible()
     if not registry["voice-input"] and KikitaWoWVoice and KikitaWoWVoice.OpenSettings then
-        hub.Register("voice-input",{addon="KikitaWoWVoiceInput",title="Kikita WoW Voice Input",description="Голосовой ввод в чат",open=function()
+        hub.Register("voice-input",{addon="KikitaWoWVoiceInput",title="Kikita WoW Voice Input",description=KikitaLocale.Shared("voice.description"),open=function()
             if KikitaWoWVoiceWindow and KikitaWoWVoiceWindow:IsShown() then KikitaWoWVoiceWindow:Raise() else KikitaWoWVoice.OpenSettings() end
         end})
     end
@@ -45,7 +47,7 @@ end
 local function refresh()
     local list=hub.List()
     for _,card in ipairs(buttons) do card:Hide() end
-    empty:SetText(#list==0 and "Другие аддоны Kikita не загружены." or "Выберите аддон, чтобы открыть его настройки.")
+    empty:SetText(#list==0 and L("list.empty") or L("list.choose"))
     for index,entry in ipairs(list) do
         local card=buttons[index]
         if not card then
@@ -78,7 +80,7 @@ local function refresh()
         card:SetScript("OnClick",function()
             window:Hide()
             local ok,errorText=pcall(entry.open)
-            if not ok then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555Kikita:|r не удалось открыть настройки: "..tostring(errorText)) end
+            if not ok then DEFAULT_CHAT_FRAME:AddMessage("|cffff5555Kikita:|r "..L("open.failed",tostring(errorText))) end
         end)
         card:Show()
     end
@@ -89,7 +91,7 @@ local function refresh()
 end
 function hub.Open()
     if not window then
-        window=UI.Dialog("KikitaWoWSettingsWindow","Аддоны Kikita",392,250,"Kikita WoW Addon Center — 0.3.1 Beta")
+        window=UI.Dialog("KikitaWoWSettingsWindow",L("window.title"),392,250,"Kikita WoW Addon Center — 0.3.1 Beta")
         buttons={}
         empty=label(window,"",16,-66,"GameFontHighlightSmall")
         scroll=UI.Scroll(window,360,200);scroll:SetPoint("TOPLEFT",16,-92)
@@ -98,9 +100,9 @@ function hub.Open()
         local divider=window:CreateTexture(nil,"ARTWORK")
         divider:SetHeight(1);divider:SetPoint("BOTTOMLEFT",16,55);divider:SetPoint("BOTTOMRIGHT",-16,55)
         UI.OnTheme(divider,UI.DividerPaint or function() UI.SetSolid(divider,UI.Pal().bdSubtle) end)
-        local export=UI.Button(window,{label="Экспорт",width=176,onClick=function() hub.OpenTransfer(false) end})
+        local export=UI.Button(window,{label=L("button.export"),width=176,onClick=function() hub.OpenTransfer(false) end})
         export:SetPoint("BOTTOMLEFT",16,16)
-        local import=UI.Button(window,{label="Импорт",width=176,onClick=function() hub.OpenTransfer(true) end})
+        local import=UI.Button(window,{label=L("button.import"),width=176,onClick=function() hub.OpenTransfer(true) end})
         import:SetPoint("BOTTOMLEFT",200,16)
     end
     if not window:IsShown() then refresh();window:Show() end
@@ -124,7 +126,7 @@ local function command(message)
     compatible()
     local entry=registry[action]
     if entry and IsAddOnLoaded(entry.addon) then entry.open(); return end
-    DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Kikita:|r /kikita — все настройки; /kikita voice-input, inventory, who-filter — отдельный аддон.")
+    DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Kikita:|r "..L("command.help"))
 end
 SLASH_KIKITAADDONS1="/kikita"
 SLASH_KIKITAADDONS2="/keket"
@@ -135,7 +137,7 @@ if SLASH_KIKITAWOWVOICE2=="/kikita" then SLASH_KIKITAWOWVOICE2=nil end
 local panel=UI.Frame("Frame","KikitaWoWSettingsOptions",UIParent)
 panel.name="Kikita WoW"
 label(panel,"Kikita WoW Addon Center",16,-16,"GameFontNormalLarge")
-label(panel,"Общий центр настроек: /kikita addons",16,-44)
-local open=UI.Button(panel,{label="Открыть настройки",width=180,onClick=function() InterfaceOptionsFrame:Hide();hub.Open() end})
+label(panel,L("panel.note"),16,-44)
+local open=UI.Button(panel,{label=L("panel.open"),width=180,onClick=function() InterfaceOptionsFrame:Hide();hub.Open() end})
 open:SetPoint("TOPLEFT",16,-72)
 InterfaceOptions_AddCategory(panel)
