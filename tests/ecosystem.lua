@@ -114,10 +114,12 @@ for _,file in ipairs({"Bootstrap","Schema","Categories","Planner","Config","Sett
 end
 local UF={}
 for _,file in ipairs({"enUS","ruRU"}) do assert(loadfile(who.."Locales/"..file..".lua"))("KikitaWoWWhoFilter",UF) end
+assert(loadfile(who.."Client.lua"))("KikitaWoWWhoFilter",UF)
 assert(loadfile(who.."Filters.lua"))("KikitaWoWWhoFilter",UF)
 UF.current=UF.Copy();UF.scan={rows={}};UF.Refresh=nop
-UF.Apply=function(value) UF.current=UF.Normalize(value);KikitaWoWUsersFilterDB=UF.Copy(UF.current);UF.UpdateBadge() end
+UF.Apply=function(value) UF.current=UF.Normalize(value);KikitaWoWUsersFilterDB=UF.Copy(UF.current) end
 assert(loadfile(who.."Settings.lua"))("KikitaWoWWhoFilter",UF)
+UF.BuildSettings()
 KikitaWoWVoice_State={stamp=1,key="F8",mic="private-device-id",lang="ru",words="",autoSend=true,sounds=true}
 KikitaWoWVoice={OpenSettings=nop,LoadSettings=nop}
 SLASH_KIKITAWOWVOICE2="/kikita"
